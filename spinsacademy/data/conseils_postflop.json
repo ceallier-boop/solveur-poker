@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "date": "2026-12-20",
+  "source": "docs/produit/CONSEILS_POSTFLOP_RECOMMANDATIONS_COACHS_2026-12-20.md (principes communs, boards, conseils par classe de main) ; textes écrits une fois, pas générés à la volée",
+  "bandeau": "Conseils pédagogiques. Ce n'est pas une stratégie de solveur après le flop.",
+  "titres": {
+    "classes": "Ta main",
+    "toucher": "Tes chances au flop",
+    "boards": "Les flops qui te plaisent, et ceux qui te plaisent peu",
+    "value": "Quand ta main est forte : miser pour être payé",
+    "bluff": "Pour faire coucher l'adversaire : bluffer ou miser avec un tirage",
+    "tapis_court": "Avec un tapis court (8 à 16 BB)",
+    "principes": "Les principes de base",
+    "divergences": "Là où les avis divergent"
+  },
+  "principes": [
+    "Si c'est toi qui as relancé en dernier avant le flop, mise souvent au flop. Sinon, ne mise pas le premier : passe (parole), puis réagis à ce que fait l'adversaire.",
+    "Mise toujours pour une raison : être payé par une main plus faible, ou faire coucher une main meilleure. Une main moyenne qui ne fait coucher personne de mieux et n'est payée que par mieux : passe (parole).",
+    "Contre un joueur qui paie beaucoup : mise tes paires correctes pour être payé, et bluffe peu, car il paie avec des paires faibles et des tirages.",
+    "Évite la petite mise sans but : mise assez pour faire payer les paires et les tirages, ou passe. Seule exception : une petite mise de contrôle avec une main moyenne contre un joueur qui ne relance presque jamais.",
+    "Un joueur passif qui relance au turn ou à la river a presque toujours une main très forte : abandonne tes paires moyennes.",
+    "À 8-16 BB, le pot grossit vite : avec une top paire forte ou mieux sur un flop à tirages, prévois deux mises (petite au flop, tapis au turn).",
+    "À trois joueurs encore dans le coup : avec une top paire moyenne, passe ; ne bluffe pas sans rien."
+  ],
+  "divergences": [
+    "Avec une top paire sur un flop sec qui rate l'adversaire, deux approches existent : miser petit pour être payé, ou passer pour le laisser bluffer. La première est plus simple.",
+    "Piéger avec les très grosses paires avant le flop (seulement compléter) : c'est un choix d'avant le flop, voir le conseil préflop.",
+    "À la river, contre un joueur qui paie tout, certains misent plus gros que le pot. Ici, on s'en tient à « mise forte »."
+  ],
+  "familles": {
+    "as_haut": {
+      "label_fr": "Flop sec avec un As (A♦7♣2♥)",
+      "flops": [
+        "Ad7c2h",
+        "Ac8d3s",
+        "Ah9c4d",
+        "AsJd5c",
+        "AdTc6h",
+        "AcQh2d"
+      ],
+      "pour_qui": "Favorise celui qui a relancé avant le flop : il a plus d'As.",
+      "conseil": "Petite mise fréquente (environ un quart à un tiers du pot) si tu as relancé, même sans rien ; sinon, prudence sans As."
+    },
+    "tetes_seches": {
+      "label_fr": "Flop sec avec un Roi ou une Dame (K♦8♣3♥)",
+      "flops": [
+        "Kd8c3h",
+        "Qc7d2s",
+        "Kh6c2d",
+        "Qs9d4c",
+        "Kc5h3d",
+        "Jh6d2c"
+      ],
+      "pour_qui": "Favorise celui qui a relancé avant le flop.",
+      "conseil": "Petite mise fréquente si tu as relancé ; avec une paire du Roi ou de la Dame, mise pour être payé."
+    },
+    "sec_bas": {
+      "label_fr": "Flop sec et bas (9♦4♣2♥)",
+      "flops": [
+        "9d4c2h",
+        "8c5d3s",
+        "Th4d2c",
+        "7h3c2d",
+        "9s5h2c",
+        "8d4h2s"
+      ],
+      "pour_qui": "Partagé : les paires de poche et les mains connectées touchent.",
+      "conseil": "Mise moyenne avec une paire ; passe avec seulement des cartes hautes."
+    },
+    "apparie": {
+      "label_fr": "Flop avec une paire (K♦5♣5♥)",
+      "flops": [
+        "Kd5c5h",
+        "7c7d4s",
+        "Qh3c3d",
+        "9s9d2c",
+        "8h8d3c",
+        "Js4c4d"
+      ],
+      "pour_qui": "Favorise celui qui a relancé avant le flop.",
+      "conseil": "Petite mise (environ un tiers du pot) : sert pour bluffer comme pour être payé par une main un peu plus faible."
+    },
+    "connecte": {
+      "label_fr": "Flop connecté, deux couleurs (T♠9♠8♦)",
+      "flops": [
+        "Ts9s8d",
+        "8h7h6c",
+        "JdTd8c",
+        "7c6c5d",
+        "9h8h6d",
+        "QsJsTd"
+      ],
+      "pour_qui": "Favorise les mains connectées et assorties des deux joueurs.",
+      "conseil": "Grosses mises avec une paire forte ou un tirage ; passe avec une main moyenne sans tirage."
+    },
+    "monocolore": {
+      "label_fr": "Flop d'une seule couleur (K♠9♠4♠)",
+      "flops": [
+        "Ks9s4s",
+        "8h6h2h",
+        "QdJd5d",
+        "Tc7c3c",
+        "Ah8h4h",
+        "9d5d2d"
+      ],
+      "pour_qui": "Favorise celui qui a l'As ou le Roi de cette couleur.",
+      "conseil": "Sans carte de la couleur : prudence. Avec une grosse carte de la couleur : mise pour être payé, ou mise avec ton tirage."
+    }
+  },
+  "classes": {
+    "paire_haute": {
+      "label_fr": "Grosse paire de poche (JJ à AA)",
+      "boards_plus": [
+        "sec_bas",
+        "tetes_seches",
+        "apparie"
+      ],
+      "boards_moins": [
+        "as_haut",
+        "monocolore",
+        "connecte"
+      ],
+      "value": {
+        "initiative": "Mise dès le flop, souvent sur deux rues. Ne piège pas, sauf contre un adversaire très agressif.",
+        "sans_initiative": "Laisse-le miser puis relance, ou mise toi-même si le flop est à tirages : ne lui donne pas de carte gratuite."
+      },
+      "bluff": {
+        "initiative": "Peu de bluff : ta main est déjà forte, mise pour être payé.",
+        "sans_initiative": "Pas de bluff à faire : ta main gagne souvent sans bluffer."
+      },
+      "tapis_court": "Avec un tapis court, n'aie pas peur de mettre tout ton tapis dès le flop sur un flop sans As ni Roi au-dessus."
+    },
+    "paire_moyenne_basse": {
+      "label_fr": "Paire de poche moyenne ou basse (22 à TT)",
+      "boards_plus": [
+        "sec_bas",
+        "apparie",
+        "tetes_seches"
+      ],
+      "boards_moins": [
+        "connecte",
+        "as_haut",
+        "monocolore"
+      ],
+      "value": {
+        "initiative": "Paire plus haute que le flop ou brelan (une fois sur neuf environ) : mise. Sinon, passe pour aller voir les cartes sans gonfler le pot.",
+        "sans_initiative": "Brelan : mise ou relance, le pot doit grossir. Paire sous le flop : passe et paie une petite mise, pas une grosse."
+      },
+      "bluff": {
+        "initiative": "Rarement : seulement sur un flop sec quand l'adversaire a montré de la faiblesse.",
+        "sans_initiative": "Évite : ta paire gagne parfois sans miser, ne la transforme pas en bluff."
+      },
+      "tapis_court": "Avec un tapis court, un brelan va presque toujours jusqu'au tapis ; une paire sous le flop se couche face à une grosse mise."
+    },
+    "cartes_hautes": {
+      "label_fr": "Deux cartes hautes (AK, AQ, KQ, KJ, QJ…)",
+      "boards_plus": [
+        "as_haut",
+        "tetes_seches",
+        "connecte"
+      ],
+      "boards_moins": [
+        "sec_bas",
+        "apparie",
+        "monocolore"
+      ],
+      "value": {
+        "initiative": "Top paire : mise une taille moyenne. Deuxième carte faible sur un flop sec : mise si l'adversaire passe, il passe rarement avec une top paire.",
+        "sans_initiative": "Top paire : laisse-le miser et paie, ou mise si le flop est à tirages."
+      },
+      "bluff": {
+        "initiative": "Mise de bluff sur un flop sec avec As ou Roi ; si le flop te rate et que rien n'arrive, abandonne au turn sans tirage.",
+        "sans_initiative": "Pas de bluff sans tirage : passe et abandonne si l'adversaire mise fort."
+      },
+      "tapis_court": "Avec un tapis court, une top paire avec une bonne deuxième carte vaut souvent le tapis."
+    },
+    "as_faible": {
+      "label_fr": "As avec une petite carte (A2 à A9)",
+      "boards_plus": [
+        "as_haut",
+        "monocolore",
+        "sec_bas"
+      ],
+      "boards_moins": [
+        "connecte",
+        "tetes_seches",
+        "apparie"
+      ],
+      "value": {
+        "initiative": "Top paire avec une petite deuxième carte : mise petit, ou passe selon l'adversaire. Attention aux As avec une meilleure deuxième carte.",
+        "sans_initiative": "Top paire avec une petite deuxième carte : paie une mise, méfie-toi des grosses mises répétées."
+      },
+      "bluff": {
+        "initiative": "Ton As rend tes bluffs plus crédibles : l'adversaire a moins d'As. Avec l'As de la couleur sur un flop d'une seule couleur, le bluff est bon.",
+        "sans_initiative": "Avec l'As de la couleur et un tirage, une relance de bluff est possible ; sans tirage, abandonne."
+      },
+      "tapis_court": "Avec un tapis court, l'As de la couleur avec un tirage couleur peut aller au tapis : il gagne souvent même payé."
+    },
+    "assortie_connectee": {
+      "label_fr": "Assortie et connectée (T9s, 87s, 65s…)",
+      "boards_plus": [
+        "connecte",
+        "monocolore",
+        "sec_bas"
+      ],
+      "boards_moins": [
+        "as_haut",
+        "tetes_seches",
+        "apparie"
+      ],
+      "value": {
+        "initiative": "Paire avec un tirage : mise fort. Brelan ou suite : mise pour être payé.",
+        "sans_initiative": "Suite ou deux paires : relance pour gonfler le pot avant qu'une carte ne gêne."
+      },
+      "bluff": {
+        "initiative": "Avec un tirage couleur ou un tirage quinte ouvert, mise ou relance : tu gagnes si l'adversaire se couche, et tu peux encore toucher s'il paie.",
+        "sans_initiative": "Avec un gros tirage, une relance est possible ; sans tirage, passe et abandonne."
+      },
+      "tapis_court": "Avec un tapis court, un gros tirage (couleur et quinte) peut aller au tapis dès le flop."
+    },
+    "connectee_depareillee": {
+      "label_fr": "Connectée mais pas assortie (T9o, 76o…)",
+      "boards_plus": [
+        "connecte",
+        "sec_bas",
+        "apparie"
+      ],
+      "boards_moins": [
+        "monocolore",
+        "as_haut",
+        "tetes_seches"
+      ],
+      "value": {
+        "initiative": "Suite ou deux paires : mise pour être payé. Paire seule : contrôle le pot.",
+        "sans_initiative": "Suite ou deux paires : relance. Paire seule : passe et paie une petite mise."
+      },
+      "bluff": {
+        "initiative": "Tirage quinte seul : mise une fois, pas deux.",
+        "sans_initiative": "Tirage quinte seul : paie une petite mise, ne relance pas."
+      },
+      "tapis_court": "Avec un tapis court, ne mets pas ton tapis avec une simple paire de cette main."
+    },
+    "assortie_autre": {
+      "label_fr": "Assortie mais éloignée (K6s, Q4s, 93s…)",
+      "boards_plus": [
+        "monocolore",
+        "tetes_seches",
+        "sec_bas"
+      ],
+      "boards_moins": [
+        "connecte",
+        "as_haut",
+        "apparie"
+      ],
+      "value": {
+        "initiative": "Couleur faite : mise pour être payé. Paire de la grosse carte : mise petit.",
+        "sans_initiative": "Couleur faite : relance. Paire : passe et paie une petite mise."
+      },
+      "bluff": {
+        "initiative": "Avec un tirage couleur, mise : tu peux gagner tout de suite ou toucher ta couleur.",
+        "sans_initiative": "Avec un tirage couleur, paie une petite mise ; sans tirage, abandonne."
+      },
+      "tapis_court": "Avec un tapis court, un tirage couleur avec une grosse carte de la couleur peut aller au tapis."
+    },
+    "eloignee_depareillee": {
+      "label_fr": "Cartes éloignées, pas assorties (J4o, T3o, 94o…)",
+      "boards_plus": [
+        "apparie",
+        "sec_bas",
+        "tetes_seches"
+      ],
+      "boards_moins": [
+        "connecte",
+        "monocolore",
+        "as_haut"
+      ],
+      "value": {
+        "initiative": "Seulement avec une touche forte (deux paires ou mieux) : mise.",
+        "sans_initiative": "Seulement avec deux paires ou mieux : relance ; sinon passe et couche-toi face à une mise."
+      },
+      "bluff": {
+        "initiative": "Bluffe peu : pas de tirage, pas de carte qui bloque. Passe et abandonne, sauf contre un adversaire qui abandonne beaucoup.",
+        "sans_initiative": "Pas de bluff : passe et couche-toi face à une mise."
+      },
+      "tapis_court": "Avec un tapis court, cette main ne va au tapis qu'avec deux paires ou mieux."
+    }
+  },
+  "complements": {
+    "dominee": {
+      "label_fr": "Souvent dominée",
+      "value": "Avec une paire, mise petit pour contrôler le pot : une main plus forte avec la même carte te bat souvent.",
+      "bluff": "Évite de bluffer quand tu as déjà une paire : passe et va voir les cartes."
+    },
+    "bloque_les_as": {
+      "label_fr": "Tu as un As",
+      "value": "Ton As rend moins probable que l'adversaire ait un As.",
+      "bluff": "Pour bluffer à la river, tenir une carte qui retire les meilleures mains adverses rend le bluff plus crédible ; pour payer, préfère les mains qui ne retirent pas ses bluffs."
+    }
+  },
+  "equite": {
+    "methode": "Calcul exact : ta main contre chaque main possible de l'adversaire dans cette situation (comptée selon la fréquence de la banque préflop du solveur), sur ces flops précis, avec les 1 081 turns et rivers possibles ; une égalité compte pour moitié.",
+    "approximation": "La liste des mains de l'adversaire vient de la banque préflop du solveur. Ses fréquences de complète, de relance et de call ne sont pas certifiées : c'est une approximation.",
+    "hasard": "Pas de liste de mains adverses fiable dans cette situation : le calcul est fait contre une main au hasard."
+  }
+}

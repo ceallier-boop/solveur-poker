@@ -277,7 +277,10 @@ def _bank_spot(table, stack, node):
     if _BANK_SPOTS is None:
         import json, os
         from . import equities, quiz
-        keep = {('heads-up', 'root'), ('heads-up', 'SB-call'), ('heads-up', 'SB-allin'), ('3-handed', 'root')}
+        keep = {('heads-up', 'root'), ('heads-up', 'SB-call'), ('heads-up', 'SB-allin'), ('3-handed', 'root'),
+                # outil « Conseils pour ma main » (spinsacademy/conseils.py) : flops à deux joueurs, avec ou sans l'initiative
+                ('heads-up', 'SB-raise2'), ('heads-up', 'SB-call_BB-raise3'), ('3-handed', 'BTN-raise2_SB-fold'), ('3-handed', 'BTN-call_SB-fold'),
+                ('3-handed', 'BTN-fold'), ('3-handed', 'BTN-fold_SB-raise2'), ('3-handed', 'BTN-fold_SB-call'), ('3-handed', 'BTN-fold_SB-call_BB-raise3')}
         out = {}
         with open(os.path.join(quiz.ref_path(equities.BANK), 'spots.jsonl'), encoding='utf-8') as f:
             for line in f:
