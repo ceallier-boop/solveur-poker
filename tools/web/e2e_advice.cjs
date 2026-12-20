@@ -58,6 +58,13 @@ const COACHS = /Lucho|Lucky|PAsg8|\bPA\b|valid[ée] par/i;
   ok('aucun nom de coach ni « validé par »', !COACHS.test(await p.innerText('body')));
   ok('téléphone : rien ne déborde', a.wide <= 390, a.wide);
   await p.screenshot({ path: `${OUT}/advice_AKo.png`, fullPage: true });
+  // tous tapis (20/12) : très loin des tapis calculés, le préflop refuse mais l'après-flop reste
+  for (const i of [0, 1, 2]) { await p.fill(`#st-${i}`, '90'); await p.dispatchEvent(`#st-${i}`, 'input'); await p.dispatchEvent(`#st-${i}`, 'change'); }
+  await p.waitForTimeout(800);
+  const far = await p.evaluate(() => ({ v: document.getElementById('verdict').textContent, box: !document.getElementById('advice').hidden, body: !document.getElementById('adv-body').hidden }));
+  ok('tapis très loin des calculs : préflop refusé, conseils après le flop affichés', /trompeur/.test(far.v) && far.box && far.body && asked.at(-1).stacks === '90,90,90', { far, last: asked.at(-1) });
+  for (const i of [0, 1, 2]) { await p.fill(`#st-${i}`, '12'); await p.dispatchEvent(`#st-${i}`, 'input'); await p.dispatchEvent(`#st-${i}`, 'change'); }
+  await p.waitForTimeout(800);
   // une main que la référence couche : pas de flop
   await typeHand('72o');
   await p.waitForTimeout(400);

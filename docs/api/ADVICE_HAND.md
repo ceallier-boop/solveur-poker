@@ -20,6 +20,10 @@ et l'étiquette de fiabilité est calculée par la page (voir plus bas). L'endpo
 | `stacks` | `12,12,12` | tapis en BB, dans l'ordre des joueurs de la table (`BTN,SB,BB` ou `SB,BB`) |
 | `path` | `BTN-fold_SB-raise2` | ce qui s'est passé avant le joueur, avec les jetons de nœud de `static/conseil/*.json` séparés par `_` ; vide = premier à parler |
 
+Périmètre (20/12) : **aucune limite**, toutes positions (3 joueurs et face à face), tous tapis (la page accepte 1 à 100 BB). Même quand
+le préflop refuse de conseiller (tapis trop loin des tapis calculés), la page demande l'après-flop. Hors de la zone fiable, l'endpoint
+peut le dire dans `scope_fr`.
+
 L'endpoint suppose que le joueur **continue** (relance payée ou paie) jusqu'au flop ; c'est la page qui n'appelle l'endpoint que si
 l'action préflop retenue n'est pas « Fold ».
 

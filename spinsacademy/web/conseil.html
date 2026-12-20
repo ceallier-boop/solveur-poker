@@ -362,7 +362,8 @@ function renderVerdict(spot) {
   v.className = 'verdict empty'; v.style.background = '';
   if (!spot) { v.textContent = 'Pas de stratégie calculée à ce point du coup.'; return; }
   v.style.color = '';
-  if (S.far) { v.textContent = 'Pas de calcul assez proche de tes tapis : un conseil serait trompeur. Essaie des tapis proches des préréglages.'; return; }
+  if (S.far) { v.textContent = 'Pas de calcul assez proche de tes tapis : un conseil préflop serait trompeur. Essaie des tapis proches des préréglages.';
+    if (S.hand) updateAdvice(spot, false); return; }                // 20/12 : tous tapis pour l'après-flop (principes et calculs exacts)
   if (!S.hand) { v.textContent = `Tu es au ${spot.hero} : choisis ta main.`; return; }
   const x = spot.hands[S.index.hands.indexOf(S.hand)];
   if (!x) { v.innerHTML = `<b>${S.hand}</b> n'arrive pas à cette décision : avec la stratégie de référence, elle a été jouée autrement plus tôt dans le coup. Reviens en arrière pour voir comment la jouer.`; return; }
@@ -436,8 +437,8 @@ function renderAdvice(a) {
 }
 async function updateAdvice(spot, folds) {
   const box = $('advice');
-  if (!spot || !S.hand || S.far || folds) {                          // rien à conseiller après le flop
-    box.hidden = !(spot && S.hand && folds && !S.far);
+  if (!spot || !S.hand || folds) {                                   // rien à conseiller après le flop
+    box.hidden = !(spot && S.hand && folds);
     if (!box.hidden) { $('adv-body').hidden = true; $('adv-status').textContent = 'La référence se couche ici : pas de flop à jouer.'; }
     ADV.key = null; return;
   }
