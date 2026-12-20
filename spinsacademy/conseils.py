@@ -9,7 +9,10 @@ ni des réponses notées. Sources :
   - équité par famille de flops : calcul exact (spinsacademy.equity_board.hero_equity, 1 081 turns et rivers) de la main contre les mains
     possibles de l'adversaire dans la situation demandée, lues dans la banque préflop du solveur (pondérées par leur fréquence).
 
-Situation : table (heads-up ou 3 joueurs), position du joueur, tapis (8 à 16 BB, ramené au tapis de la banque le plus proche),
+Périmètre (propriétaire, 20/12) : AUCUNE limite. Toutes les positions, tous les tapis. Les conseils après le flop existent pour chaque
+profondeur (très court, court, moyen, profond : variantes de texte) ; les mains de l'adversaire viennent du tapis de la banque le plus
+proche pour cette situation (de 2 à 25 BB selon le nœud), et la réponse le dit quand ce n'est pas le tapis demandé.
+Situation : table (heads-up ou 3 joueurs), position du joueur, tapis en BB,
 initiative (le joueur a relancé en dernier avant le flop) ; toujours un flop à deux joueurs :
   heads-up  SB avec l'initiative : le SB relance à 2 BB, le BB paie        SB sans : le SB complète, le BB ne relance pas
             BB avec l'initiative : le SB complète, le BB relance à 3 BB, le SB paie        BB sans : le SB complète, le BB ne relance pas
@@ -24,7 +27,7 @@ from . import equities, equity_board as B
 from .cards import NAMES
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'conseils_postflop.json')
-STACKS = (8, 10, 12, 14, 15, 16)                 # tapis couverts par la banque, de 8 à 16 BB (tapis égaux)
+MAX_STACK_BB = 500                               # garde-fou de saisie ; au-delà de 25 BB, mains adverses du tapis 25 BB de la banque
 TABLES = ('heads-up', '3-handed')
 POSITIONS = {'heads-up': ('SB', 'BB'), '3-handed': ('BTN', 'SB', 'BB')}
 MIN_SHARE = 0.005                                # sous 0,5 % des mains : pas de liste adverse utilisable, calcul contre une main au hasard
@@ -78,9 +81,22 @@ def hit_chances(hand):
     return [dict(id=k, label_fr=HIT_FR[k], value=p[k], value_fr=f"{100 * p[k]:.1f} %".replace('.', ',')) for k in HIT_FR if k in p]
 
 
-def snap_stack(stack_bb):
-    if not 8 <= stack_bb <= 16: raise ValueError('tapis hors du périmètre : de 8 à 16 BB')
-    return min(STACKS, key=lambda s: (abs(s - stack_bb), s))
+def stack_tier(stack_bb):
+    """profondeur du tapis pour les variantes de texte : très court (< 8 BB), court (8 à 15), moyen (15 à 25), profond (> 25)"""
+    return 'tres_court' if stack_bb < 8 else 'court' if stack_bb < 15 else 'moyen' if stack_bb <= 25 else 'profond'
+
+
+def available_stacks(table, position, initiative):
+    """tapis (égaux) de la banque où la situation existe"""
+    node = SCENARIOS[(table, position, initiative)][0]
+    B._bank_spot(table, 25, 'root')                         # charge l'index en flux
+    return sorted(int(k[1]) for k in B._BANK_SPOTS if k[0] == table and k[2] == node)
+
+
+def snap_stack(stack_bb, table='heads-up', position='SB', initiative=False):
+    """tapis de la banque le plus proche du tapis demandé, pour cette situation"""
+    if not 0 < stack_bb <= MAX_STACK_BB: raise ValueError(f'tapis invalide : entre 0 et {MAX_STACK_BB} BB')
+    return min(available_stacks(table, position, initiative), key=lambda s: (abs(s - stack_bb), s))
 
 
 @lru_cache(maxsize=64)
@@ -129,7 +145,7 @@ def conseils_main(hand, position, stack_bb, initiative, table='heads-up', with_e
     if hand not in NAMES: raise ValueError(f'main inconnue : {hand}')
     if table not in TABLES: raise ValueError(f'table inconnue : {table}')
     if position not in POSITIONS[table]: raise ValueError(f'position impossible à cette table : {position}')
-    d = data(); stack = snap_stack(stack_bb); initiative = bool(initiative)
+    initiative = bool(initiative); d = data(); stack = snap_stack(stack_bb, table, position, initiative); tier = stack_tier(stack_bb)
     cls = primary_class(hand); C = d['classes'][cls]; key = 'initiative' if initiative else 'sans_initiative'
     comp = complements(hand)
     node, aid, situation, who = SCENARIOS[(table, position, initiative)]
@@ -150,7 +166,9 @@ def conseils_main(hand, position, stack_bb, initiative, table='heads-up', with_e
         boards.sort(key=lambda b: order.index(b['family']))
         for b in boards: b['verdict'] = 'plait' if b['family'] in C['boards_plus'][:PLUS] else 'plait_peu' if b['family'] in C['boards_moins'][:MOINS] else 'neutre'
     return dict(
-        hand=hand, table=table, position=position, stack_bb=stack, stack_requested_bb=stack_bb, initiative=initiative,
+        hand=hand, table=table, position=position, stack_bb=stack_bb, stack_bank_bb=stack, initiative=initiative,
+        stack_tier=tier, stack_tier_fr=d['tapis'][tier]['label_fr'],
+        stack_note_fr=None if abs(stack - stack_bb) < 1e-9 else d['equite']['tapis_proche'].format(stack=stack),
         bandeau_fr=d['bandeau'], titres=d['titres'],
         classes=[dict(id=cls, label_fr=C['label_fr'])] + [dict(id=k, label_fr=d['complements'][k]['label_fr']) for k in comp],
         labels=[dict(id=l['id'], groupe=l['groupe'], fr=l['fr']) for l in equities.labels(hand)],
@@ -159,6 +177,7 @@ def conseils_main(hand, position, stack_bb, initiative, table='heads-up', with_e
         equity_method_fr=d['equite']['hasard'] if random_opp else d['equite']['methode'],
         approximation_fr=None if random_opp else d['equite']['approximation'], villain_random=random_opp,
         boards=boards,
-        value_fr=C['value'][key], bluff_fr=C['bluff'][key], tapis_court_fr=C['tapis_court'],
+        value_fr=C['value'][key], bluff_fr=C['bluff'][key], tapis_fr=C['tapis'][tier], tapis_general_fr=d['tapis'][tier]['general'],
+        tapis_court_fr=C['tapis_court'],
         complements=[dict(id=k, label_fr=d['complements'][k]['label_fr'], value_fr=d['complements'][k]['value'], bluff_fr=d['complements'][k]['bluff']) for k in comp],
         principes_fr=d['principes'], divergences_fr=d['divergences'])

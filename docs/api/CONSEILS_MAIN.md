@@ -15,10 +15,13 @@ GET /advice/hand?hand=98s&position=BB&stack_bb=10&initiative=false&table=heads-u
 - `hand` : une des 169 classes de main (« AKo », « 98s », « 55 »).
 - `table` : `heads-up` ou `3-handed`.
 - `position` : SB ou BB en heads-up ; BTN, SB ou BB à 3 joueurs.
-- `stack_bb` : de 8 à 16 BB. La valeur est ramenée au tapis le plus proche de la banque (8, 10, 12, 14, 15 ou 16), qui est renvoyé dans `stack_bb`.
+- `stack_bb` : n'importe quel tapis, de plus de 0 à 500 BB. **Le périmètre n'a aucune limite** (décision du propriétaire du 20/12) : toutes les positions, tous les tapis.
+  - Les textes suivent la profondeur demandée (`stack_tier`) : `tres_court` sous 8 BB, `court` de 8 à 15, `moyen` de 15 à 25, `profond` au-delà.
+  - Les mains de l'adversaire viennent du tapis de la banque le plus proche pour cette situation (`stack_bank_bb`). Selon le nœud, la banque va de 2 à 25 BB, et ne descend pas sous 6 ou 8 BB pour les relances. Quand ce n'est pas le tapis demandé, `stack_note_fr` le dit.
+  - Seul le préflop (outil « Comment jouer ma main ? ») garde l'étiquette fiable / approximation de la banque.
 - `initiative` : `true` si le joueur a relancé en dernier avant le flop.
 
-Une erreur 422 est renvoyée si la main est inconnue, si la position n'existe pas à cette table, ou si le tapis est hors de 8 à 16 BB.
+Une erreur 422 est renvoyée si la main est inconnue, si la position n'existe pas à cette table, ou si le tapis n'est pas entre 0 et 500 BB.
 
 ## Situations (toujours un flop à deux joueurs)
 
@@ -31,7 +34,7 @@ Une erreur 422 est renvoyée si la main est inconnue, si la position n'existe pa
 
 Les mains possibles de l'adversaire viennent de la banque préflop du solveur (`2026.11.07-s2`), pondérées par leur fréquence (atteinte × action). Elles sont lues en flux, sans charger la banque entière.
 
-Si cette liste représente moins de 0,5 % des mains, le calcul se fait contre une main au hasard, et la réponse le dit (`villain_random: true`). Ce repli est un garde-fou : au 20/12, aucune des situations de 8 à 16 BB n'y tombe, la plus petite liste représentant plus de 2 % des mains.
+Si cette liste représente moins de 0,5 % des mains, le calcul se fait contre une main au hasard, et la réponse le dit (`villain_random: true`). C'est le cas à 2 et 4 BB quand le SB complète : il ne complète presque jamais à ces tapis. De 6 à 25 BB, aucune situation n'y tombe.
 
 La réponse rappelle aussi que ces fréquences ne sont pas certifiées (`approximation_fr`) : ce sont des décisions qui mènent au flop.
 
@@ -47,7 +50,9 @@ La réponse rappelle aussi que ces fréquences ne sont pas certifiées (`approxi
 | `situation_fr`, `adversaire_fr`, `villain_share_pct` | la situation en mots simples, et la part des mains que l'adversaire joue ainsi |
 | `boards` | les six familles de flops, triées par équité décroissante (détail ci-dessous) |
 | `value_fr`, `bluff_fr` | les conseils de la classe, selon l'initiative |
-| `tapis_court_fr` | le conseil pour 8 à 16 BB |
+| `stack_tier`, `stack_tier_fr`, `stack_bank_bb`, `stack_note_fr` | la profondeur du tapis, et le tapis de la banque utilisé |
+| `tapis_fr`, `tapis_general_fr` | le conseil de la classe pour cette profondeur, et le conseil général de la profondeur |
+| `tapis_court_fr` | gardé pour compatibilité ; c'est le texte « court » de la classe |
 | `complements` | `[{id, label_fr, value_fr, bluff_fr}]` |
 | `principes_fr` | les sept principes communs |
 | `divergences_fr` | les points où les avis divergent, présentés sans fausse unanimité |
@@ -81,6 +86,6 @@ Deux **compléments** viennent des étiquettes de `equites.json` : `dominee` et 
 - les chances de toucher sont exactement celles de `postflop_profiles.json`, et les étiquettes celles de `equites.json` ;
 - les classes partagent bien les 169 mains ;
 - les textes respectent le cadre : bandeau, pas de nom de coach, pas de jargon, tutoiement ;
-- les situations existent à tous les tapis ;
+- les situations existent à tous les tapis, chaque profondeur a ses textes, et un tapis hors banque est ramené au plus proche ;
 - chaque équité de famille est bien la moyenne des équités exactes de ses flops, et un flop est recalculé par l'évaluateur indépendant de Tests ;
 - la route répond, et refuse les mauvaises entrées.

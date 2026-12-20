@@ -50,12 +50,29 @@ def test_texts_frame():
 
 
 def test_scenarios_exist_for_all_stacks():
+    """périmètre sans limite (propriétaire, 20/12) : chaque situation a des mains adverses à chaque tapis de la banque, et tout tapis
+    demandé est ramené au plus proche disponible pour cette situation"""
     for (table, pos, init) in K.SCENARIOS:
-        for s in K.STACKS:
+        st = K.available_stacks(table, pos, init)
+        assert st[0] <= 8 and st[-1] == 25
+        for s in st:
             w, share = K.villain_weights(table, pos, s, init)
             assert len(w) == 169 and 0 <= share <= 1
-    assert K.snap_stack(11) == 10 and K.snap_stack(15.4) == 15
-    with pytest.raises(ValueError): K.snap_stack(20)
+    assert K.snap_stack(11) == 10 and K.snap_stack(15.4) == 15 and K.snap_stack(80) == 25
+    assert K.snap_stack(3, 'heads-up', 'BB', True) == 8                       # relance du BB après un limp : pas sous 8 BB dans la banque
+    with pytest.raises(ValueError): K.snap_stack(0)
+    with pytest.raises(ValueError): K.snap_stack(1000)
+
+
+def test_every_stack_tier_has_texts():
+    d = K.data()
+    assert set(d['tapis']) == {'tres_court', 'court', 'moyen', 'profond'}
+    for c in d['classes'].values(): assert set(c['tapis']) == set(d['tapis']) and all(c['tapis'].values())
+    assert [K.stack_tier(x) for x in (3, 8, 14.9, 15, 25, 25.5, 100)] == ['tres_court', 'court', 'court', 'moyen', 'moyen', 'profond', 'profond']
+    for st in (2, 6, 12, 20, 40, 150):
+        r = K.conseils_main('KQo', 'BB', st, True, with_equity=False)
+        assert r['tapis_fr'] == d['classes']['cartes_hautes']['tapis'][K.stack_tier(st)] and r['tapis_general_fr'] and r['stack_bb'] == st
+        assert (r['stack_note_fr'] is None) == (r['stack_bank_bb'] == st)
 
 
 def test_equity_figures_are_exact():
@@ -86,8 +103,9 @@ def test_api_advice_hand(tmp_path, monkeypatch):
     r = c.get('/advice/hand', params={'hand': 'AKo', 'position': 'BTN', 'stack_bb': 14, 'initiative': True, 'table': '3-handed'})
     assert r.status_code == 200
     j = r.json()
-    assert j['bandeau_fr'].startswith('Conseils pédagogiques') and j['classes'][0]['id'] == 'cartes_hautes' and j['stack_bb'] == 14
+    assert j['bandeau_fr'].startswith('Conseils pédagogiques') and j['classes'][0]['id'] == 'cartes_hautes' and j['stack_bank_bb'] == 14
     assert all('equity_bp' in b and b['verdict'] in ('plait', 'neutre', 'plait_peu') for b in j['boards'])
     assert c.get('/advice/hand', params={'hand': 'AKo', 'position': 'BTN', 'stack_bb': 14}).status_code == 422          # pas de BTN en heads-up
-    assert c.get('/advice/hand', params={'hand': 'AKo', 'position': 'SB', 'stack_bb': 25}).status_code == 422           # hors 8-16 BB
+    assert c.get('/advice/hand', params={'hand': 'AKo', 'position': 'SB', 'stack_bb': 60}).json()['stack_tier'] == 'profond'   # aucune limite de tapis
+    assert c.get('/advice/hand', params={'hand': 'AKo', 'position': 'SB', 'stack_bb': 0}).status_code == 422
     assert c.get('/advice/hand', params={'hand': 'XYz', 'position': 'SB'}).status_code == 422

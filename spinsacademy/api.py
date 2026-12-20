@@ -184,7 +184,7 @@ def service_worker():
 @app.get('/advice/hand')
 def advice_hand(hand: str, position: str, stack_bb: float = 10, initiative: bool = False, table: str = 'heads-up'):
     """outil « Conseils pour ma main » (20/12/2026) : classes de la main, chances exactes de toucher au flop, flops qui plaisent ou non
-    (équité exacte contre les mains possibles de l'adversaire), conseils en value et en bluff selon l'initiative et le tapis (8 à 16 BB).
+    (équité exacte contre les mains possibles de l'adversaire), conseils en value et en bluff selon l'initiative et la profondeur du tapis (tous les tapis, toutes les positions).
     Conseils pédagogiques, pas une stratégie de solveur après le flop (spinsacademy/conseils.py, data/conseils_postflop.json)"""
     from . import conseils
     try: return conseils.conseils_main(hand, position, stack_bb, initiative, table)

@@ -19,7 +19,7 @@
     "Contre un joueur qui paie beaucoup : mise tes paires correctes pour être payé, et bluffe peu, car il paie avec des paires faibles et des tirages.",
     "Évite la petite mise sans but : mise assez pour faire payer les paires et les tirages, ou passe. Seule exception : une petite mise de contrôle avec une main moyenne contre un joueur qui ne relance presque jamais.",
     "Un joueur passif qui relance au turn ou à la river a presque toujours une main très forte : abandonne tes paires moyennes.",
-    "À 8-16 BB, le pot grossit vite : avec une top paire forte ou mieux sur un flop à tirages, prévois deux mises (petite au flop, tapis au turn).",
+    "Avec un tapis court (moins de 15 BB), le pot grossit vite : avec une top paire forte ou mieux sur un flop à tirages, prévois deux mises (petite au flop, tapis au turn).",
     "À trois joueurs encore dans le coup : avec une top paire moyenne, passe ; ne bluffe pas sans rien."
   ],
   "divergences": [
@@ -128,7 +128,13 @@
         "initiative": "Peu de bluff : ta main est déjà forte, mise pour être payé.",
         "sans_initiative": "Pas de bluff à faire : ta main gagne souvent sans bluffer."
       },
-      "tapis_court": "Avec un tapis court, n'aie pas peur de mettre tout ton tapis dès le flop sur un flop sans As ni Roi au-dessus."
+      "tapis_court": "Avec un tapis court, n'aie pas peur de mettre tout ton tapis dès le flop sur un flop sans As ni Roi au-dessus.",
+      "tapis": {
+        "tres_court": "Mets ton tapis sans hésiter sur presque tous les flops : ta paire est très souvent devant.",
+        "court": "N'aie pas peur de mettre tout ton tapis dès le flop sur un flop sans As ni Roi au-dessus.",
+        "moyen": "Mise sur deux ou trois rues ; face à une grosse relance sur un flop à tirages, réfléchis avant de tout mettre.",
+        "profond": "Une grosse paire reste une paire : face à beaucoup d'action d'un joueur prudent, sache t'arrêter."
+      }
     },
     "paire_moyenne_basse": {
       "label_fr": "Paire de poche moyenne ou basse (22 à TT)",
@@ -150,7 +156,13 @@
         "initiative": "Rarement : seulement sur un flop sec quand l'adversaire a montré de la faiblesse.",
         "sans_initiative": "Évite : ta paire gagne parfois sans miser, ne la transforme pas en bluff."
       },
-      "tapis_court": "Avec un tapis court, un brelan va presque toujours jusqu'au tapis ; une paire sous le flop se couche face à une grosse mise."
+      "tapis_court": "Avec un tapis court, un brelan va presque toujours jusqu'au tapis ; une paire sous le flop se couche face à une grosse mise.",
+      "tapis": {
+        "tres_court": "Paire plus haute que le flop ou brelan : tapis. Paire sous le flop : souvent tapis contre un joueur qui mise large, sinon passe.",
+        "court": "Un brelan va presque toujours jusqu'au tapis ; une paire sous le flop se couche face à une grosse mise.",
+        "moyen": "Tu joues surtout pour toucher le brelan : sans lui, garde le pot petit.",
+        "profond": "Tapis profond : toucher le brelan rapporte gros, c'est la raison principale de voir le flop avec cette main."
+      }
     },
     "cartes_hautes": {
       "label_fr": "Deux cartes hautes (AK, AQ, KQ, KJ, QJ…)",
@@ -172,7 +184,13 @@
         "initiative": "Mise de bluff sur un flop sec avec As ou Roi ; si le flop te rate et que rien n'arrive, abandonne au turn sans tirage.",
         "sans_initiative": "Pas de bluff sans tirage : passe et abandonne si l'adversaire mise fort."
       },
-      "tapis_court": "Avec un tapis court, une top paire avec une bonne deuxième carte vaut souvent le tapis."
+      "tapis_court": "Avec un tapis court, une top paire avec une bonne deuxième carte vaut souvent le tapis.",
+      "tapis": {
+        "tres_court": "Top paire ou même deux cartes plus hautes que le flop : le tapis est souvent correct.",
+        "court": "Une top paire avec une bonne deuxième carte vaut souvent le tapis.",
+        "moyen": "Top paire : mise sur deux rues, puis prudence si l'adversaire relance.",
+        "profond": "Top paire n'est pas une main de tapis profond : contrôle le pot si l'adversaire montre de la force."
+      }
     },
     "as_faible": {
       "label_fr": "As avec une petite carte (A2 à A9)",
@@ -194,7 +212,13 @@
         "initiative": "Ton As rend tes bluffs plus crédibles : l'adversaire a moins d'As. Avec l'As de la couleur sur un flop d'une seule couleur, le bluff est bon.",
         "sans_initiative": "Avec l'As de la couleur et un tirage, une relance de bluff est possible ; sans tirage, abandonne."
       },
-      "tapis_court": "Avec un tapis court, l'As de la couleur avec un tirage couleur peut aller au tapis : il gagne souvent même payé."
+      "tapis_court": "Avec un tapis court, l'As de la couleur avec un tirage couleur peut aller au tapis : il gagne souvent même payé.",
+      "tapis": {
+        "tres_court": "Une paire d'As, même avec une petite deuxième carte, vaut souvent le tapis.",
+        "court": "L'As de la couleur avec un tirage couleur peut aller au tapis : il gagne souvent même payé.",
+        "moyen": "Paire d'As avec une petite deuxième carte : garde le pot moyen, tu es souvent dominé quand ça monte.",
+        "profond": "Évite de mettre gros avec une paire d'As et une petite deuxième carte ; la couleur à l'As, elle, rapporte gros."
+      }
     },
     "assortie_connectee": {
       "label_fr": "Assortie et connectée (T9s, 87s, 65s…)",
@@ -216,7 +240,13 @@
         "initiative": "Avec un tirage couleur ou un tirage quinte ouvert, mise ou relance : tu gagnes si l'adversaire se couche, et tu peux encore toucher s'il paie.",
         "sans_initiative": "Avec un gros tirage, une relance est possible ; sans tirage, passe et abandonne."
       },
-      "tapis_court": "Avec un tapis court, un gros tirage (couleur et quinte) peut aller au tapis dès le flop."
+      "tapis_court": "Avec un tapis court, un gros tirage (couleur et quinte) peut aller au tapis dès le flop.",
+      "tapis": {
+        "tres_court": "Avec une paire ou un tirage, le tapis est souvent correct : tu as assez de chances quand tu es payé.",
+        "court": "Un gros tirage (couleur et quinte) peut aller au tapis dès le flop.",
+        "moyen": "Mise tes tirages pour gagner tout de suite ou toucher ; garde le tapis pour les suites, couleurs et deux paires.",
+        "profond": "C'est le tapis où cette main gagne le plus : les suites et couleurs cachées sont payées cher."
+      }
     },
     "connectee_depareillee": {
       "label_fr": "Connectée mais pas assortie (T9o, 76o…)",
@@ -238,7 +268,13 @@
         "initiative": "Tirage quinte seul : mise une fois, pas deux.",
         "sans_initiative": "Tirage quinte seul : paie une petite mise, ne relance pas."
       },
-      "tapis_court": "Avec un tapis court, ne mets pas ton tapis avec une simple paire de cette main."
+      "tapis_court": "Avec un tapis court, ne mets pas ton tapis avec une simple paire de cette main.",
+      "tapis": {
+        "tres_court": "Avec une paire ou un tirage quinte ouvert, le tapis est souvent correct.",
+        "court": "Ne mets pas ton tapis avec une simple paire de cette main.",
+        "moyen": "Joue pour les suites et deux paires ; une paire seule reste une petite main.",
+        "profond": "Les suites rapportent, mais attention aux suites plus hautes et aux couleurs de l'adversaire."
+      }
     },
     "assortie_autre": {
       "label_fr": "Assortie mais éloignée (K6s, Q4s, 93s…)",
@@ -260,7 +296,13 @@
         "initiative": "Avec un tirage couleur, mise : tu peux gagner tout de suite ou toucher ta couleur.",
         "sans_initiative": "Avec un tirage couleur, paie une petite mise ; sans tirage, abandonne."
       },
-      "tapis_court": "Avec un tapis court, un tirage couleur avec une grosse carte de la couleur peut aller au tapis."
+      "tapis_court": "Avec un tapis court, un tirage couleur avec une grosse carte de la couleur peut aller au tapis.",
+      "tapis": {
+        "tres_court": "Avec une paire de la grosse carte ou un tirage couleur, le tapis est souvent correct.",
+        "court": "Un tirage couleur avec une grosse carte de la couleur peut aller au tapis.",
+        "moyen": "Mise ton tirage couleur ; sans tirage ni paire, abandonne.",
+        "profond": "Méfie-toi des couleurs plus hautes : une petite couleur ne vaut pas toujours tout ton tapis."
+      }
     },
     "eloignee_depareillee": {
       "label_fr": "Cartes éloignées, pas assorties (J4o, T3o, 94o…)",
@@ -282,7 +324,13 @@
         "initiative": "Bluffe peu : pas de tirage, pas de carte qui bloque. Passe et abandonne, sauf contre un adversaire qui abandonne beaucoup.",
         "sans_initiative": "Pas de bluff : passe et couche-toi face à une mise."
       },
-      "tapis_court": "Avec un tapis court, cette main ne va au tapis qu'avec deux paires ou mieux."
+      "tapis_court": "Avec un tapis court, cette main ne va au tapis qu'avec deux paires ou mieux.",
+      "tapis": {
+        "tres_court": "Avec une paire, tu peux souvent mettre ton tapis : à ce tapis, l'adversaire a aussi des mains faibles.",
+        "court": "Cette main ne va au tapis qu'avec deux paires ou mieux.",
+        "moyen": "Seulement deux paires ou mieux justifient de grosses mises.",
+        "profond": "Évite les gros pots : sans touche très forte, passe et couche-toi face à une mise."
+      }
     }
   },
   "complements": {
@@ -300,6 +348,29 @@
   "equite": {
     "methode": "Calcul exact : ta main contre chaque main possible de l'adversaire dans cette situation (comptée selon la fréquence de la banque préflop du solveur), sur ces flops précis, avec les 1 081 turns et rivers possibles ; une égalité compte pour moitié.",
     "approximation": "La liste des mains de l'adversaire vient de la banque préflop du solveur. Ses fréquences de complète, de relance et de call ne sont pas certifiées : c'est une approximation.",
-    "hasard": "Pas de liste de mains adverses fiable dans cette situation : le calcul est fait contre une main au hasard."
+    "hasard": "Pas de liste de mains adverses fiable dans cette situation : le calcul est fait contre une main au hasard.",
+    "tapis_proche": "La banque n'a pas ce tapis pour cette situation : les mains de l'adversaire sont celles du tapis le plus proche ({stack} BB)."
+  },
+  "tapis": {
+    "tres_court": {
+      "label_fr": "Tapis très court (moins de 8 BB)",
+      "seuil_max": 8,
+      "general": "Le pot représente vite une grosse part de ton tapis : après le flop, une paire correcte ou un gros tirage va souvent jusqu'au tapis, et les petits bluffs servent peu."
+    },
+    "court": {
+      "label_fr": "Tapis court (8 à 15 BB)",
+      "seuil_max": 15,
+      "general": "Le pot grossit vite : prévois tes mises en deux temps (petite mise au flop, tapis au turn) avec une top paire forte ou mieux."
+    },
+    "moyen": {
+      "label_fr": "Tapis moyen (15 à 25 BB)",
+      "seuil_max": 25,
+      "general": "Tu as la place de jouer trois rues : garde les grosses mises pour les mains fortes et les gros tirages, et contrôle le pot avec une main moyenne."
+    },
+    "profond": {
+      "label_fr": "Tapis profond (plus de 25 BB)",
+      "seuil_max": null,
+      "general": "Le tapis est profond : une simple paire ne vaut pas tout ton tapis. Les mains qui font des suites, des couleurs ou des brelans gagnent de la valeur."
+    }
   }
 }
