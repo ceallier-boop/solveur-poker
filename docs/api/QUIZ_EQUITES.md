@@ -329,3 +329,29 @@ Au niveau 1, aucun texte des huit sortes ne contient « range », « limp », «
   - « contre les mains qu'il joue ainsi » au lieu de « contre sa range » ;
   - « tes mains possibles » et « les siennes » au lieu de « ta range » et « la sienne » ;
   - « chances de gagner » au lieu d'« équité ».
+
+## Pots à tapis à 3 joueurs pour `range_help` et `nut_help` (20/12/2026)
+
+Ces deux sortes tirent maintenant, une fois sur deux, un **pot à tapis à 3 joueurs** au lieu d'un pot limpé en heads-up. Les seuils, les réponses, la notation et le format ne changent pas. L'étude de couverture et de fiabilité date du 23/11, et le propriétaire a donné son accord le 20/12.
+
+**Situations.** Les tapis sont égaux : 8, 10, 12, 14, 15 ou 16 BB. Le flop se joue à deux, et il n'y a plus aucune mise après. Les identifiants sont `3j{tapis}_{btn|sb}_tapis_{héros}` :
+- **B** : le BTN part à tapis, le SB se couche, le BB paie (`3jN_btn_tapis_bb` si le héros paie, `3jN_btn_tapis_btn` s'il part à tapis) ;
+- **C** : le BTN se couche, le SB part à tapis, le BB paie (`3jN_sb_tapis_bb` et `3jN_sb_tapis_sb`).
+
+**Fiabilité.**
+- Le call du BB est une décision « tapis », certifiée de 8 à 16 BB (`docs/solver/BANQUE_SOLVEUR.md`, G19). Le test vérifie la marque `reliability: tapis` de ces nœuds.
+- Le tapis du BTN ou du SB sort d'un nœud où le joueur peut aussi limper ou ouvrir. Sa fréquence n'est pas certifiée au sens strict, mais le défaut mesuré porte sur le call face à l'ouverture, pas sur ce choix.
+- Les cartes du joueur qui s'est couché ne sont pas retirées du paquet. L'effet est faible.
+- L'ouverture à 2 BB et ses calls (situation A de l'étude) restent écartés : ce sont des décisions « flop », non certifiées.
+
+**Interrogeables.** Avec les seuils actuels, 38 à 78 % des flops donnent une question range contre range, et 50 à 68 % une question sur les mains très fortes (mesure du 23/11).
+
+**Textes.**
+- Énoncé, aux deux niveaux : « À 3 joueurs, 12 BB : le BTN part à tapis, le SB se couche, et tu paies au BB. Le flop est … ».
+- Grilles : « Toi, le BB qui paie le tapis, à 12 BB » et « Lui, le BTN qui part à tapis, à 12 BB ».
+- Nuance (`caveat_fr`, `CAVEAT_ALLIN`) : « Tout est déjà misé : il n'y a plus de décision à prendre, seules les cartes décident qui gagne le pot. »
+- Pour `nut_help` :
+  - « Tout est déjà misé : celui qui a le plus de mains très fortes gagne plus souvent quand les cartes sont retournées. » ;
+  - la part des AA, KK et QQ possibles que chaque joueur joue ainsi, lue dans la banque. À 16 BB, par exemple, le SB ne part jamais à tapis avec AA à QQ, alors que le BB les paie toujours.
+
+**Tirage.** Le type de pot (limpé ou à tapis) est tiré d'abord, à parts égales, puis la situation.

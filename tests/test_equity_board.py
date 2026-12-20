@@ -1,6 +1,6 @@
 """Questions d'équités avec tableau, sorte « outs » (v2) : vérification par un évaluateur indépendant (pur Python, sans le kernel
 evaln), notation, énoncé, API et démo sans mélange."""
-import itertools, random
+import itertools, os, random
 import pytest
 from fastapi.testclient import TestClient
 from spinsacademy import equity_board as B, equity_quiz as E
@@ -393,3 +393,45 @@ def test_level1_texts_have_no_jargon():
     assert seen == set(E.KINDS)
     sid, h = E.draw(2, 1, seed=1, kind='range_help')[0]
     assert 'range' in E.question(sid, h)['prompt_fr'] and E.question(sid, h)['kind_fr'] == 'Range contre range'      # niveau 2 inchangé
+
+
+# ------------------------------------------------------------------ pots à tapis à 3 joueurs (range_help, nut_help ; 20/12)
+def test_allin_scenarios_read_the_bank():
+    """mains de chaque joueur lues dans la banque : tapis du BTN (racine) ou du SB (après le BTN couché), call du BB marqué « tapis »"""
+    import json
+    from spinsacademy import equities, quiz
+    from spinsacademy.cards import NAMES
+    spots = {}
+    for line in open(os.path.join(quiz.ref_path(equities.BANK), 'spots.jsonl')):
+        sp = json.loads(line)
+        if sp['table'] == '3-handed' and len(set(sp['stacks_bb'])) == 1: spots[(sp['stacks_bb'][0], sp['node_key'])] = sp
+    def w(n, node, aid):
+        sp = spots[(float(n), node)]; j = [a['id'] for a in sp['actions']].index(aid)
+        return tuple(round(sp['hands'][h]['reach'] * sp['hands'][h]['freq'][j], 4) for h in NAMES)
+    for sc in B.ALLIN_SCENARIOS:
+        n, hero, mine, opp = B.scenario(sc); shover = sc.split('_')[1]
+        shove = w(n, 'root' if shover == 'btn' else 'BTN-fold', 'A'); call_node = 'BTN-allin_SB-fold' if shover == 'btn' else 'BTN-fold_SB-allin'
+        call = w(n, call_node, 'C')
+        assert spots[(float(n), call_node)]['reliability'] == 'tapis'                     # décision certifiée de 8 à 16 BB (G19)
+        assert (mine, opp) == ((call, shove) if hero == 'BB' else (shove, call))
+        assert sum(mine) > 0 and sum(opp) > 0
+
+
+def test_allin_range_questions():
+    seen = set()
+    for kind in ('range_help', 'nut_help'):
+        for lv in (1, 2):
+            for sc in ('3j8_btn_tapis_bb', '3j12_sb_tapis_sb', '3j16_btn_tapis_btn'):
+                rnd = random.Random(f'{kind}{lv}{sc}')
+                sid, h = B.HANDLERS[kind]['draw'](lv, rnd, frozenset(), sc)
+                b = E._built(sid, h); q = E.question(sid, h); res = E.correct(sid, h, f"b{b['correct']}")
+                assert B.is_allin(b['topic']) and res['verdict'] == 'correct' and [x['who'] for x in q['ranges']] == ['hero', 'villain']
+                assert 'part à tapis' in q['prompt_fr'] or 'pars à tapis' in q['prompt_fr']
+                if kind == 'range_help':
+                    d = res['equity']['delta_bp'] / 100
+                    assert abs(d) >= 3 or abs(d) <= 1
+                    assert res['equity']['caveat_fr'] == B.CAVEAT_ALLIN
+                seen.add((kind, b['topic'].split('_')[1]))
+    assert seen == {('range_help', 'btn'), ('range_help', 'sb'), ('nut_help', 'btn'), ('nut_help', 'sb')}
+    kinds = {B.is_allin(E.parse(s)['topic']) for sd in range(10) for s, _ in E.draw(2, 3, seed=sd, kind='range_help')}
+    assert kinds == {True, False}                                                         # pots limpés et pots à tapis dans les séries

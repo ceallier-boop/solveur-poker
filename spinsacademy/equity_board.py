@@ -29,6 +29,7 @@ WHY_FR = ['', 'fait une paire', 'fait une double paire', 'fait un brelan', 'fait
 TOPICS = ('nombre', 'turn', 'river')
 CAVEAT_OUTS = "Attention : une carte qui t'améliore ne te fait pas toujours passer devant (elle peut aussi donner une suite ou une couleur à l'adversaire)."
 CAVEAT_MONEY = "L'équité dit qui est devant si toutes les cartes sont retournées, pas qui gagnera l'argent : la position et les mises à venir comptent aussi."
+CAVEAT_ALLIN = "Tout est déjà misé : il n'y a plus de décision à prendre, seules les cartes décident qui gagne le pot."
 CAVEAT_MONEY_L1 = "Tes chances de gagner disent qui est devant si toutes les cartes sont retournées, pas qui gagnera l'argent : ta place à la table et les mises à venir comptent aussi."
 # niveau 1 (retest 12 du 16/11) : ni « range », ni « limp », ni « outs », ni « checke », ni « équité » dans les textes du niveau 1
 LIMP_L1 = "complète (il paie la blinde sans relancer)"
@@ -280,7 +281,9 @@ def _bank_spot(table, stack, node):
         keep = {('heads-up', 'root'), ('heads-up', 'SB-call'), ('heads-up', 'SB-allin'), ('3-handed', 'root'),
                 # outil « Conseils pour ma main » (spinsacademy/conseils.py) : flops à deux joueurs, avec ou sans l'initiative
                 ('heads-up', 'SB-raise2'), ('heads-up', 'SB-call_BB-raise3'), ('3-handed', 'BTN-raise2_SB-fold'), ('3-handed', 'BTN-call_SB-fold'),
-                ('3-handed', 'BTN-fold'), ('3-handed', 'BTN-fold_SB-raise2'), ('3-handed', 'BTN-fold_SB-call'), ('3-handed', 'BTN-fold_SB-call_BB-raise3')}
+                ('3-handed', 'BTN-fold'), ('3-handed', 'BTN-fold_SB-raise2'), ('3-handed', 'BTN-fold_SB-call'), ('3-handed', 'BTN-fold_SB-call_BB-raise3'),
+                # pots à tapis à 3 joueurs (range_help, nut_help) : calls de tapis du BB, décisions « tapis » certifiées de 8 à 16 BB (G19)
+                ('3-handed', 'BTN-allin_SB-fold'), ('3-handed', 'BTN-fold_SB-allin')}
         out = {}
         with open(os.path.join(quiz.ref_path(equities.BANK), 'spots.jsonl'), encoding='utf-8') as f:
             for line in f:
@@ -431,16 +434,26 @@ def eq_correction(b, hand_s):
 # La variation n'est jamais à moins de 1,5 point d'une frontière : |écart| ≥ 4,5 points ou ≤ 1,5 point.
 # Identifiant : eq:flop_help:huN_limp_{bb|sb}:L{niveau}:{flop}:w3:n3:p{rang} ; main exacte dans hand.
 HELP_SCENARIOS = tuple(f'hu{n}_limp_{h}' for n in (8, 10, 12) for h in ('bb', 'sb'))
+# pots à tapis à 3 joueurs (20/12, étude du 23/11) : un joueur part à tapis, l'autre petite blinde ou le BTN se couche, le BB paie ; flop à
+# deux joueurs, plus aucune mise après. Le call du BB est une décision « tapis », certifiée de 8 à 16 BB (BANQUE_SOLVEUR.md, G19) ; le tapis
+# du BTN ou du SB sort d'un nœud où limper et ouvrir sont aussi possibles. Les cartes du joueur couché ne sont pas retirées du paquet.
+# Identifiant : 3j{tapis}_{btn|sb}_tapis_{héros : bb (paie) | btn ou sb (part à tapis)}
+ALLIN_STACKS = (8, 10, 12, 14, 15, 16)
+ALLIN_SCENARIOS = tuple(f'3j{n}_{s}_tapis_{h}' for n in ALLIN_STACKS for s in ('btn', 'sb') for h in ('bb', s))
+RANGE_SCENARIOS = HELP_SCENARIOS + ALLIN_SCENARIOS
+
+
+def is_allin(sc): return sc.startswith('3j')
 HELP_STEP = 3                                           # points : frontière entre « change peu » et « monte / baisse nettement »
 HELP_OPTIONS = ("elle monte nettement (+3 points ou plus)", "elle change peu (moins de 3 points)", "elle baisse nettement (−3 points ou plus)")
 HELP_OPTIONS_L1 = ("elles augmentent nettement", "elles changent peu", "elles baissent nettement")
 
 
 @lru_cache(maxsize=16)
-def node_weights(stack, node, aid):
-    """poids (0 à 1) par classe d'une action de la banque en heads-up : atteinte × fréquence"""
+def node_weights(stack, node, aid, table='heads-up'):
+    """poids (0 à 1) par classe d'une action de la banque : atteinte × fréquence"""
     from .cards import NAMES
-    sp = _bank_spot('heads-up', stack, node)
+    sp = _bank_spot(table, stack, node)
     j = [a['id'] for a in sp['actions']].index(aid)
     return tuple(round(sp['hands'][h]['reach'] * sp['hands'][h]['freq'][j], 4) for h in NAMES)
 
@@ -448,6 +461,11 @@ def node_weights(stack, node, aid):
 def scenario(sc):
     """(tapis, poste du héros, poids du héros par classe, poids adverses par classe)"""
     n, hero = int(sc[2:].split('_')[0]), sc.rsplit('_', 1)[1]
+    if is_allin(sc):
+        shover = sc.split('_')[1]
+        shove = node_weights(n, 'root' if shover == 'btn' else 'BTN-fold', 'A', '3-handed')
+        call = node_weights(n, 'BTN-allin_SB-fold' if shover == 'btn' else 'BTN-fold_SB-allin', 'C', '3-handed')
+        return n, hero.upper(), (call if hero == 'bb' else shove), (shove if hero == 'bb' else call)
     sb, bb = node_weights(n, 'root', 'C'), node_weights(n, 'SB-call', 'X')
     return n, hero.upper(), (bb if hero == 'bb' else sb), (sb if hero == 'bb' else bb)
 
@@ -524,7 +542,17 @@ def help_draw_one(level, rnd, avoid=frozenset(), topic=None):
     return fallback
 
 
+def _allin_context(sc, level):
+    n, hero, _, _ = scenario(sc); shover = sc.split('_')[1]
+    if shover == 'btn':
+        return (f"À 3 joueurs, {n} BB : le BTN part à tapis, le SB se couche, et tu paies au BB" if hero == 'BB'
+                else f"À 3 joueurs, {n} BB : tu pars à tapis au BTN, le SB se couche, et le BB paie")
+    return (f"À 3 joueurs, {n} BB : le BTN se couche, le SB part à tapis, et tu paies au BB" if hero == 'BB'
+            else f"À 3 joueurs, {n} BB : le BTN se couche, tu pars à tapis au SB, et le BB paie")
+
+
 def _help_context(sc, level=2):
+    if is_allin(sc): return _allin_context(sc, level)
     n, hero, _, _ = scenario(sc)
     if level == 1:
         return (f"Heads-up à {n} BB : le SB {LIMP_L1}, et tu ne relances pas au BB" if hero == 'BB'
@@ -535,6 +563,10 @@ def _help_context(sc, level=2):
 def _labels_pair(sc, level):
     """(étiquette des mains du héros, de l'adversaire) pour les grilles"""
     n, hero, _, _ = scenario(sc)
+    if is_allin(sc):
+        who = 'BTN' if sc.split('_')[1] == 'btn' else 'SB'
+        return ((f"Toi, le BB qui paie le tapis, à {n} BB", f"Lui, le {who} qui part à tapis, à {n} BB") if hero == 'BB'
+                else (f"Toi, le {who} qui part à tapis, à {n} BB", f"Lui, le BB qui paie le tapis, à {n} BB"))
     if level == 1:
         return ((f"Toi, au BB, sans relancer, à {n} BB", f"Lui, le SB qui complète, à {n} BB") if hero == 'BB'
                 else (f"Toi, au SB, qui complètes, à {n} BB", f"Lui, le BB qui ne relance pas, à {n} BB"))
@@ -667,7 +699,7 @@ def range_spot_id(sc, level, board, pos): return f"eq:range_help:{sc}:L{level}:{
 
 def range_parse(sid):
     p = sid.split(':')
-    if len(p) != 8 or p[0] != 'eq' or p[1] != 'range_help' or p[2] not in HELP_SCENARIOS or p[5] != 'w2' or p[6] != 'n3': raise ValueError
+    if len(p) != 8 or p[0] != 'eq' or p[1] != 'range_help' or p[2] not in RANGE_SCENARIOS or p[5] != 'w2' or p[6] != 'n3': raise ValueError
     board = cards_of(p[4])
     if len(board) != 3 or len({c >> 2 for c in board}) == 1: raise ValueError
     return dict(kind='range_help', topic=p[2], level=int(p[3][1:]), board=board, w=2, n=3, pos=int(p[7][1:]))
@@ -685,7 +717,7 @@ def range_draw_one(level, rnd, avoid=frozenset(), topic=None):
     want = rnd.randrange(3); fallback = None
     for k in range(30):
         if k >= 12 and fallback: return fallback
-        sc = topic or rnd.choice(HELP_SCENARIOS)
+        sc = topic or rnd.choice(rnd.choice((HELP_SCENARIOS, ALLIN_SCENARIOS)))   # pot limpé ou pot à tapis, à parts égales
         board = sorted(rnd.sample(range(52), 3), reverse=True)
         if len({c >> 2 for c in board}) == 1: continue
         v = range_values(sc, ''.join(name(c) for c in board)); a = range_answer(v['pre'], v['flop'])
@@ -731,7 +763,7 @@ def range_correction(b, hand_s):
                  f"Mains très fortes sur ce flop (double paire ou mieux avec ses propres cartes ; brelan ou mieux si le flop est pairé) : tes mains possibles {E.pct_fr(v['strong_hero'])}, les siennes {E.pct_fr(v['strong_villain'])} (pour information, non noté).",
                  f"Règle : « mes mains possibles » ou « ses mains possibles » à partir de {hi} points d'écart, « à peu près pareil » sous {lo} point.",
                  "Un ensemble de mains profite d'un flop quand ses mains fréquentes touchent ce tableau (hauteurs, couleurs, suites) plus souvent que celles de l'autre."]
-        caveat = CAVEAT_MONEY_L1
+        caveat = CAVEAT_ALLIN if is_allin(b['topic']) else CAVEAT_MONEY_L1
     else:
         verdict = {0: "ce flop aide plus ta range", 1: "ce flop ne change presque rien au rapport de force", 2: "ce flop aide plus sa range"}[b['correct']]
         essential = f"Sur {bd}, l'équité de ta range passe de {E.pct_fr(v['pre'])} avant le flop à {E.pct_fr(v['flop'])} ({_pts(d)}) : {verdict}."
@@ -741,7 +773,7 @@ def range_correction(b, hand_s):
                  f"Mains très fortes sur ce flop (double paire ou mieux avec ses propres cartes ; brelan ou mieux si le flop est pairé) : ta range {E.pct_fr(v['strong_hero'])}, la sienne {E.pct_fr(v['strong_villain'])} (pour information, non noté).",
                  f"Règle : « ma range » ou « la sienne » à partir de {hi} points d'écart, « à peu près pareil » sous {lo} point.",
                  "Une range profite d'un flop quand ses mains fréquentes touchent ce tableau (hauteurs, couleurs, suites) plus souvent que celles de l'autre."]
-        caveat = CAVEAT_MONEY
+        caveat = CAVEAT_ALLIN if is_allin(b['topic']) else CAVEAT_MONEY
     lines.append(caveat)
     extra = dict(caveat_fr=caveat, delta_fr=_pts(d), value_bp=v['flop'], value_fr=E.pct_fr(v['flop']), preflop_bp=v['pre'], delta_bp=v['flop'] - v['pre'], villain_preflop_bp=10000 - v['pre'],
                  villain_flop_bp=10000 - v['flop'], strong_hero_bp=v['strong_hero'], strong_villain_bp=v['strong_villain'], board=[name(x) for x in b['board']],
@@ -781,7 +813,7 @@ def nut_spot_id(sc, level, board, pos): return f"eq:nut_help:{sc}:L{level}:{''.j
 
 def nut_parse(sid):
     p = sid.split(':')
-    if len(p) != 8 or p[0] != 'eq' or p[1] != 'nut_help' or p[2] not in HELP_SCENARIOS or p[5] != 'w2' or p[6] != 'n3': raise ValueError
+    if len(p) != 8 or p[0] != 'eq' or p[1] != 'nut_help' or p[2] not in RANGE_SCENARIOS or p[5] != 'w2' or p[6] != 'n3': raise ValueError
     board = cards_of(p[4])
     if len(board) != 3 or len({c >> 2 for c in board}) == 1: raise ValueError
     return dict(kind='nut_help', topic=p[2], level=int(p[3][1:]), board=board, w=2, n=3, pos=int(p[7][1:]))
@@ -799,7 +831,7 @@ def nut_draw_one(level, rnd, avoid=frozenset(), topic=None):
     want = rnd.randrange(3); fallback = None
     for k in range(300):
         if k >= 200 and fallback: return fallback
-        sc = topic or rnd.choice(HELP_SCENARIOS)
+        sc = topic or rnd.choice(rnd.choice((HELP_SCENARIOS, ALLIN_SCENARIOS)))   # pot limpé ou pot à tapis, à parts égales
         board = sorted(rnd.sample(range(52), 3), reverse=True)
         if len({c >> 2 for c in board}) == 1: continue
         a = nut_answer(*nut_values(sc, ''.join(name(c) for c in board)))
@@ -822,6 +854,12 @@ def _premium_line(sc, level=2):
     _, hero, mine, opp = scenario(sc)
     share = lambda w: round(100 * sum(w[NAMES.index(h)] for h in ('AA', 'KK', 'QQ')) / 3)
     a, b = share(mine), share(opp)
+    if is_allin(sc):                                     # pot à tapis : les meilleures paires sont dans les mains qui partent à tapis ou qui paient
+        if level == 1:
+            return (f"Avant le flop, {a} % de tes AA, KK et QQ possibles jouent ainsi, {b} % des siennes : "
+                    "celui qui joue plus de grosses paires a plus de mains très fortes sur les flops.")
+        return (f"Avant le flop, ta range contient {a} % des AA, KK et QQ possibles, la sienne {b} % : "
+                "la range qui joue plus de grosses paires a plus de mains très fortes sur les flops.")
     rest = " (les autres ont été relancées ou mises à tapis)" if min(a, b) < 100 else ""
     if level == 1:
         return (f"Avant le flop, tu gardes {a} % de tes AA, KK et QQ dans cette situation, lui {b} %{rest} : "
@@ -841,14 +879,16 @@ def nut_correction(b, hand_s):
         essential = f"Sur {bd}, {E.pct_fr(h)} de tes mains possibles sont très fortes, contre {E.pct_fr(v)} des siennes ({_pts(d)}) : {verdict}."
         method = "Calcul : chacune de vos mains possibles, comptée selon la fréquence à laquelle vous la jouez ainsi (sans les cartes du flop) ; " + strong
         lines = [f"Règle : « moi » ou « lui » à partir de {hi} points d'écart, « à peu près autant » sous {lo} point.",
-                 "Les mains très fortes peuvent miser gros sans crainte : celui qui en a le plus peut mettre plus de pression sur ce flop.",
+                 ("Tout est déjà misé : celui qui a le plus de mains très fortes gagne plus souvent quand les cartes sont retournées." if is_allin(b['topic'])
+                  else "Les mains très fortes peuvent miser gros sans crainte : celui qui en a le plus peut mettre plus de pression sur ce flop."),
                  _premium_line(b['topic'], 1)]
     else:
         verdict = {0: "ta range a plus de mains très fortes", 1: "les deux ranges en ont à peu près autant", 2: "sa range a plus de mains très fortes"}[b['correct']]
         essential = f"Sur {bd}, {E.pct_fr(h)} de ta range a une main très forte, contre {E.pct_fr(v)} de la sienne ({_pts(d)}) : {verdict}."
         method = "Calcul : chaque main de chaque range, pondérée par sa fréquence dans la banque du solveur (sans les cartes du flop) ; " + strong
         lines = [f"Règle : « ma range » ou « la sienne » à partir de {hi} points d'écart, « à peu près autant » sous {lo} point.",
-                 "Les mains très fortes sont celles qui peuvent miser gros sans crainte : la range qui en a le plus peut mettre plus de pression sur ce flop.",
+                 ("Tout est déjà misé : la range qui a le plus de mains très fortes gagne plus souvent quand les cartes sont retournées." if is_allin(b['topic'])
+                  else "Les mains très fortes sont celles qui peuvent miser gros sans crainte : la range qui en a le plus peut mettre plus de pression sur ce flop."),
                  _premium_line(b['topic'])]
     extra = dict(caveat_fr=None, delta_fr=_pts(d), value_bp=h, value_fr=E.pct_fr(h), strong_hero_bp=h, strong_villain_bp=v, delta_bp=h - v, board=[name(x) for x in b['board']], street='flop',
                  scenario=b['topic'], thresholds=dict(step=NUT_STEP, margin=NUT_MARGIN, strong_gain=STRONG_GAIN))
