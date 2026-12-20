@@ -148,3 +148,9 @@ Dossier `data/field/winamax/2026-11-07/` (5 fichiers sans pseudo). 39 fichiers, 
 - **SpinElite (piste 10) : « Oui, la garder »** (réponse du porteur à la session Marketing, rapportée par elle) : SpinElite n'est pas écarté comme concurrent partiel et entre dans les cibles de la phase 1a.
 - **Reste à obtenir avant tout contact** : la confirmation, par le porteur, qu'aucun lien n'existe entre un coach du projet et Grind Academy (9) ou SpinElite (10). La réponse sur SpinElite ne la couvre pas.
 - **Confirmation d'absence de lien avec un coach du projet** pour Grind Academy (9) et SpinElite (10) : « Oui, aucun lien » (réponse du porteur à la session Marketing, rapportée par elle). D11 couvre donc aussi ces deux pistes. La phase 1a compte 6 cibles confirmées : MAC Poker, PokerX, Pokersciences, ClubPoker, Grind Academy, SpinElite. Restent avant tout contact : vérification manuelle des pistes 5 à 8 (porteur), D10, avis juridique sur les mentions, formulaire en ligne.
+
+
+## Réponses du 20/12 (D10, partiel)
+- **D10 – responsable des données : « Cha4 »** (pseudo professionnel du porteur, à faire figurer dans la mention d'information des formulaires). Restent à fixer : l'outil de formulaire (Tally recommandé, Framaforms en alternative ; vérifier la liste des sous-traitants de Tally) et l'adresse de contact dédiée (droits RGPD).
+- **Outil « Conseils pour ma main » : aucune limite de périmètre** (toutes positions, tous tapis) ; postflop = conseils pédagogiques, sans tests de fiabilité, textes issus des recommandations des skills coach.
+- Hébergement (OVHcloud) et avis juridique : en attente.
