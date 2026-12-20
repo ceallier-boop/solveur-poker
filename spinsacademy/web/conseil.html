@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b3f2d">
-  <title>Conseiller préflop</title>
+  <title>Conseils pour ma main</title>
   <link rel="icon" href="static/icon.svg" type="image/svg+xml">
   <style>
 :root {
@@ -77,12 +77,32 @@ main { max-width: 560px; margin: 0 auto; padding: var(--gutter); padding-bottom:
 .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .85rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .error { color: #b42318; }
+
+/* Conseils pour ma main (20/12) : fiabilité du préflop, bloc après le flop */
+.rel { align-self: flex-start; font-size: .78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.rel.ok { background: #e3f4ea; color: #16794a; } .rel.approx { background: var(--warn-bg); color: var(--warn); }
+.adv-banner { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: .85rem; font-weight: 600; }
+.adv-lead { margin: 0; font-size: .95rem; }
+.adv-tags { display: flex; flex-wrap: wrap; gap: 6px; } .adv-tags span { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.adv h3 { font-size: 1rem; margin: 6px 0 0; }
+.adv-hit { display: grid; grid-template-columns: minmax(0, 1fr) 90px 52px; gap: 4px 8px; align-items: center; font-size: .88rem; }
+.adv-hit .track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; } .adv-hit .track i { display: block; height: 100%; background: var(--accent); }
+.adv-hit b { text-align: right; font-variant-numeric: tabular-nums; }
+.adv-boards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.adv-boards li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.adv-boards li small { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+.adv-boards .eq { font-weight: 750; font-variant-numeric: tabular-nums; }
+.adv-boards.likes li { border-left: 4px solid #16794a; } .adv-boards.dislikes li { border-left: 4px solid #b42318; }
+.pc { display: inline-flex; gap: 2px; } .pc span { display: inline-block; min-width: 26px; padding: 2px 3px; border-radius: 4px; border: 1px solid var(--line); background: #fff; color: #17201c; font-weight: 700; text-align: center; font-size: .85rem; }
+.pc span.r { color: #c8102e; }
+.adv-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: .93rem; }
+.adv-two { display: grid; grid-template-columns: 1fr; gap: 10px; } @media (min-width: 620px) { .adv-two { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
   <header class="bar">
     <a href="./">← Entraînement</a>
-    <h1>Comment jouer ma main ?</h1>
+    <h1>Conseils pour ma main</h1>
   </header>
   <main>
     <section class="card" aria-labelledby="t-main">
@@ -105,11 +125,20 @@ main { max-width: 560px; margin: 0 auto; padding: var(--gutter); padding-bottom:
       </details>
     </section>
 
+
     <section class="card" aria-labelledby="t-coup">
       <h2 id="t-coup">Ce qui s'est passé avant toi</h2>
       <div class="crumbs" id="crumbs"></div>
       <p class="note" id="turn"></p>
       <div class="chips" id="next"></div>
+    </section>
+
+    <!-- Conseils pour ma main (20/12) : après le flop, d'après GET /advice/hand (docs/api/ADVICE_HAND.md). Bandeau fixe : jamais une sortie solveur. -->
+    <section class="card adv" id="advice" hidden aria-labelledby="t-advice">
+      <h2 id="t-advice">Après le flop</h2>
+      <p class="adv-banner" id="adv-banner">Conseils pédagogiques, pas une stratégie de solveur postflop.</p>
+      <p class="note" id="adv-status" role="status"></p>
+      <div id="adv-body" hidden></div>
     </section>
 
     <details class="card settings" id="table-box">
@@ -169,11 +198,13 @@ function parseHand(txt) {
   let [, a, sa, b, sb, so] = m;
   if (sb && !sa && !so) { if (sb !== 'S') return { err: 'Donne la couleur des deux cartes, ou s / o.' }; so = 'S'; sb = undefined; }   // « A5s » : s = assortie
   if (RANKS.indexOf(a) > RANKS.indexOf(b)) { [a, b] = [b, a]; [sa, sb] = [sb, sa]; }
-  if (a === b) return { hand: a + b };
+  const SU = { '♠': 's', '♥': 'h', '♦': 'd', '♣': 'c', S: 's', H: 'h', D: 'd', C: 'c' };
+  const cards = sa && sb && !so ? `${a}${SU[sa]}${b}${SU[sb]}` : null;   // conseils après le flop : les cartes exactes, si données
+  if (a === b) return { hand: a + b, cards: cards && sa !== sb ? cards : null };
   let kind = so ? so.toLowerCase() : null;
   if (!kind && sa && sb) kind = sa === sb ? 's' : 'o';
   if (!kind) return { err: `Précise assortie ou dépareillée : ${a}${b}s ou ${a}${b}o.` };
-  return { hand: a + b + kind };
+  return { hand: a + b + kind, cards };
 }
 
 // ------------------------------------------------------------------ chargement
@@ -327,6 +358,7 @@ function renderGrid(spot) {
 
 function renderVerdict(spot) {
   const v = $('verdict'), bars = $('bars'); $('poor').hidden = true; bars.innerHTML = '';
+  $('advice').hidden = true;                                       // remis par updateAdvice quand il y a une main à jouer
   v.className = 'verdict empty'; v.style.background = '';
   if (!spot) { v.textContent = 'Pas de stratégie calculée à ce point du coup.'; return; }
   v.style.color = '';
@@ -355,7 +387,10 @@ function renderVerdict(spot) {
   const sub = (played.length > 1 ? `Jeu mixte : ces coups se valent à moins de 0,1 BB. Le plus rentable : ${low(spot.acts[best])}.` : '')
     + weaker.map(([b, p, j]) => ` La référence joue aussi ${low(b)} ${p} % du temps, mais il rapporte ${fmt(ev[best] - ev[j], 2)} BB de moins.`).join('');
   const strip = played.length > 1 ? `<span class="strip" style="background:linear-gradient(90deg, ${played.map(([b, p], i) => `${COLOR[b.k]} ${played.slice(0, i).reduce((s, q) => s + q[1], 0) * 100 / played.reduce((s, q) => s + q[1], 0)}% ${played.slice(0, i + 1).reduce((s, q) => s + q[1], 0) * 100 / played.reduce((s, q) => s + q[1], 0)}%`).join(', ')})"></span>` : '';
-  v.innerHTML = `<span class="who">${who}</span><span class="big">${head}</span>${strip}${sub ? `<span class="sub">${sub.trim()}</span>` : ''}`;
+  const reliable = spot.exact && !spot.poor && !S.approx && spot.eff >= 8 && spot.eff <= 16;   // note du 20/12 : fiable à 8-16 BB, décisions à tapis
+  const rel = `<span class="rel ${reliable ? 'ok' : 'approx'}" title="${reliable ? 'Décision à tapis, 8 à 16 BB effectifs : EV exactes.' : 'Hors de la zone fiable (décision à tapis, 8 à 16 BB) : à prendre comme une approximation.'}">${reliable ? 'Fiable' : 'Approximation'}</span>`;
+  v.innerHTML = `${rel}<span class="who">${who}</span><span class="big">${head}</span>${strip}${sub ? `<span class="sub">${sub.trim()}</span>` : ''}`;
+  updateAdvice(spot, a.k === 'fold' && played.length === 1);
   bars.innerHTML = spot.acts.map((b, j) => `<div class="bar-row${j === best ? ' best' : ''}"><span>${actLabel(b.k, b.to, spot.hero)}</span>`
     + `<span class="track"><span class="fill" style="display:block;width:${f[j]}%;background:${COLOR[b.k]}"></span></span>`
     + `<span class="ev" title="EV par rapport au fold">${b.k === 'fold' ? '0' : (ev[j] >= 0 ? '+' : '') + fmt(ev[j], 2)} BB</span></div>`).join('')
@@ -364,16 +399,73 @@ function renderVerdict(spot) {
   if (x[0] < 100) { $('poor').hidden = false; $('poor').className = 'note'; $('poor').textContent = `${S.hand} n'arrive ici que ${x[0]} % du temps : le reste du temps, elle est jouée autrement plus tôt.` + (spot.poor ? ' Situation mal résolue par la référence : fréquences approximatives.' : ''); }
 }
 
+// ------------------------------------------------------------------ Conseils pour ma main (20/12) : après le flop
+// Données : GET /advice/hand (session Équité, contrat docs/api/ADVICE_HAND.md). Le préflop reste celui de la référence ci-dessus.
+const ADV = { key: null, seq: 0 };
+const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct1 = (x) => `${fmt(x, 1)} %`;
+function boardCards(ex) {
+  return `<span class="pc" aria-label="${esc((ex || []).join(' '))}">${(ex || []).map((c) => { const r = c[0] === 'T' ? '10' : c[0], s = (c[1] || '').toLowerCase();
+    return `<span class="${s === 'h' || s === 'd' ? 'r' : ''}">${r}${SUIT[s] || ''}</span>`; }).join('')}</span>`;
+}
+function boardList(items, cls) {
+  return `<ul class="adv-boards ${cls}">${(items || []).slice(0, 3).map((b) => `<li>${boardCards(b.example)}<span><b>${esc(b.label_fr)}</b></span>`
+    + `${b.equity_pct != null ? `<span class="eq">${pct1(b.equity_pct)}</span>` : '<span></span>'}${b.tip_fr ? `<small>${esc(b.tip_fr)}</small>` : ''}</li>`).join('')}</ul>`;
+}
+const list = (xs) => `<ul class="adv-list">${xs.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+function renderAdvice(a) {
+  const parts = [];
+  parts.push(`<p class="adv-lead"><b>${esc(a.hand_fr || a.hand || S.hand)}</b>${a.situation_fr ? ` · ${esc(a.situation_fr)}` : ''}</p>`);
+  if ((a.classes || []).length) parts.push(`<div class="adv-tags">${a.classes.map((c) => `<span>${esc(c.label_fr)}</span>`).join('')}</div>`);
+  if (a.scope_fr) parts.push(`<p class="warn">${esc(a.scope_fr)}</p>`);
+  if ((a.hit || []).length) parts.push('<h3>Au flop, tu touches</h3><div class="adv-hit">' + a.hit.map((h) => `<span>${esc(h.label_fr)}</span>`
+    + `<span class="track"><i style="width:${Math.max(0, Math.min(100, h.pct))}%"></i></span><b>${pct1(h.pct)}</b>`).join('') + '</div>');
+  const B = a.boards || {};
+  if ((B.likes || []).length || (B.dislikes || []).length) {
+    parts.push('<div class="adv-two">'
+      + `<div><h3>Boards qui te plaisent</h3>${boardList(B.likes, 'likes')}</div>`
+      + `<div><h3>Boards qui te plaisent peu</h3>${boardList(B.dislikes, 'dislikes')}</div></div>`);
+    if (a.versus_fr) parts.push(`<p class="note">Pourcentage : tes chances de gagner sur cet exemple de board. ${esc(a.versus_fr)}</p>`);
+  }
+  if ((a.value || []).length) parts.push(`<h3>En value</h3>${list(a.value)}`);
+  if ((a.bluff || []).length) parts.push(`<h3>En bluff</h3>${list(a.bluff)}`);
+  if ((a.divergences || []).length) parts.push(`<h3>Deux approches</h3>${list(a.divergences)}`);
+  if ((a.principles || []).length) parts.push(`<details class="words"><summary>Les principes</summary>${list(a.principles)}</details>`);
+  $('adv-body').innerHTML = parts.join(''); $('adv-body').hidden = false; $('adv-status').textContent = '';
+}
+async function updateAdvice(spot, folds) {
+  const box = $('advice');
+  if (!spot || !S.hand || S.far || folds) {                          // rien à conseiller après le flop
+    box.hidden = !(spot && S.hand && folds && !S.far);
+    if (!box.hidden) { $('adv-body').hidden = true; $('adv-status').textContent = 'La référence se couche ici : pas de flop à jouer.'; }
+    ADV.key = null; return;
+  }
+  const q = new URLSearchParams({ hand: S.hand, table: S.table, hero: spot.hero, stacks: S.stacks[S.table].join(','), path: S.path.join('_') });
+  if (S.cards) q.set('cards', S.cards);
+  const key = q.toString(); box.hidden = false;
+  if (key === ADV.key) return;
+  ADV.key = key; const seq = ++ADV.seq;
+  $('adv-body').hidden = true; $('adv-status').textContent = 'Chargement…';
+  let r, a;
+  try { r = await fetch('advice/hand?' + key); a = r.ok || r.status === 422 ? await r.json() : null; }
+  catch (e) { if (seq === ADV.seq) { $('adv-status').textContent = 'Conseils indisponibles (connexion ?).'; ADV.key = null; } return; }
+  if (seq !== ADV.seq) return;                                       // une saisie plus récente a déjà demandé autre chose
+  if (r.status === 404) { $('adv-status').textContent = 'Conseils après le flop : bientôt.'; return; }
+  if (!r.ok) { $('adv-status').textContent = (a && a.detail) || 'Conseils indisponibles pour cette main.'; return; }
+  renderAdvice(a);
+}
+
 // ------------------------------------------------------------------ événements
-function setHand(h, fromGrid) {
-  S.hand = h;
+function setHand(h, fromGrid, cards = null) {
+  S.hand = h; S.cards = cards;
   if (fromGrid) $('hand').value = h;
   $('hand-note').textContent = 'Tape ta main ou touche une case de la grille.'; $('hand-note').className = 'note';
   render();
 }
 $('hand').addEventListener('input', (e) => {
   const p = parseHand(e.target.value);
-  if (p.hand) setHand(p.hand, false);
+  if (p.hand) setHand(p.hand, false, p.cards);
   else { S.hand = null; render(); if (p.err) { $('hand-note').textContent = p.err; $('hand-note').className = 'note error'; } }
 });
 $('grid').addEventListener('click', (e) => { const c = e.target.closest('[data-h]'); if (c) setHand(c.dataset.h, true); });

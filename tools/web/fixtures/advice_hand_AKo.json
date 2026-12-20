@@ -1,0 +1,131 @@
+{
+ "hand": "AKo",
+ "hand_fr": "As-Roi dépareillés",
+ "classes": [
+  {
+   "id": "high_cards",
+   "label_fr": "Deux cartes hautes"
+  },
+  {
+   "id": "blocks_aces",
+   "label_fr": "Bloque les As"
+  }
+ ],
+ "initiative": true,
+ "situation_fr": "Tu as relancé avant le flop et le BB a payé : tu as l'initiative, tu joues après lui.",
+ "versus_fr": "Contre les mains avec lesquelles le BB paie ta relance (environ 45 % des mains).",
+ "hit": [
+  {
+   "id": "pair_plus",
+   "label_fr": "Une paire ou mieux",
+   "pct": 32.4
+  },
+  {
+   "id": "top_pair_plus",
+   "label_fr": "Top paire ou mieux",
+   "pct": 29.0
+  },
+  {
+   "id": "two_pair_plus",
+   "label_fr": "Deux paires ou mieux",
+   "pct": 2.0
+  },
+  {
+   "id": "draw_plus",
+   "label_fr": "Un tirage",
+   "pct": 7.8
+  },
+  {
+   "id": "miss",
+   "label_fr": "Rien",
+   "pct": 59.8
+  }
+ ],
+ "boards": {
+  "likes": [
+   {
+    "family": "dry_high",
+    "label_fr": "Sec et haut",
+    "example": [
+     "Ah",
+     "7c",
+     "2d"
+    ],
+    "equity_pct": 71.3,
+    "tip_fr": "Petite mise fréquente (environ un tiers du pot)."
+   },
+   {
+    "family": "paired",
+    "label_fr": "Apparié",
+    "example": [
+     "Kd",
+     "5c",
+     "5h"
+    ],
+    "equity_pct": 66.8,
+    "tip_fr": "Petite mise (environ un tiers du pot) : value mince ou bluff, le board te favorise."
+   },
+   {
+    "family": "monotone_with_suit",
+    "label_fr": "Monocolore, avec l'As de la couleur",
+    "example": [
+     "Qh",
+     "8h",
+     "3h"
+    ],
+    "equity_pct": 58.1,
+    "tip_fr": "Value ou semi-bluff : tu as la meilleure couleur possible en tirage."
+   }
+  ],
+  "dislikes": [
+   {
+    "family": "connected",
+    "label_fr": "Connecté",
+    "example": [
+     "9s",
+     "8s",
+     "7d"
+    ],
+    "equity_pct": 38.6,
+    "tip_fr": "Sans paire ni tirage : check, et abandonne au turn sans amélioration."
+   },
+   {
+    "family": "dry_low",
+    "label_fr": "Sec et bas",
+    "example": [
+     "6c",
+     "4d",
+     "2s"
+    ],
+    "equity_pct": 44.9,
+    "tip_fr": "Les paires de poche et les mains connectées touchent ici : check avec hauteur."
+   },
+   {
+    "family": "monotone_without",
+    "label_fr": "Monocolore, sans carte de la couleur",
+    "example": [
+     "Js",
+     "7s",
+     "4s"
+    ],
+    "equity_pct": 36.2,
+    "tip_fr": "Prudence : check, et couche-toi face à une grosse mise."
+   }
+  ]
+ },
+ "value": [
+  "Top paire : mise de taille moyenne ; à ces tapis, prévois le tapis en deux rues."
+ ],
+ "bluff": [
+  "Sur un board sec avec As ou Roi : mise de continuation, même sans paire.",
+  "Sur un board qui te rate : abandonne au turn sans tirage."
+ ],
+ "principles": [
+  "Avec l'initiative, mise souvent au flop.",
+  "Mise pour une raison : être payé par plus faible, ou faire coucher mieux."
+ ],
+ "divergences": [
+  "Board sec qui rate l'adversaire, avec top paire : deux approches, miser petit pour la value ou check pour le laisser bluffer ; la première est plus simple."
+ ],
+ "scope_fr": null
+}
